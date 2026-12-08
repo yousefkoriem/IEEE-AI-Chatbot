@@ -50,14 +50,9 @@ def main():
     # 5. UI
     # ------------------------------------------------------------------
     ui = GradioUI(agent=agent, vectorstore=vectorstore)
-    app = ui.build()
+    ui.build()
     logger.info("Launching Gradio on port 7860...")
-    app.launch(
-        server_name="0.0.0.0",
-        server_port=7860,
-        theme=ui._theme,
-        css=ui._css,
-    )
+    ui.launch(server_name="0.0.0.0", server_port=7860)
 
 
 if __name__ == "__main__":

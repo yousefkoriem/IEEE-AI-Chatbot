@@ -2,9 +2,9 @@
 
 import logging
 import uuid
-from typing import Any
 
 import gradio as gr
+from langchain_core.messages import AIMessage, AIMessageChunk
 
 from ui.theme import IEEETheme, CUSTOM_CSS
 
@@ -14,16 +14,9 @@ logger = logging.getLogger(__name__)
 # Constants
 # ------------------------------------------------------------------
 
-WELCOME_MESSAGE = """
-## 🤖 IEEE Beni-Suef University Student Branch AI Assistant
+WELCOME_MESSAGE = """## 🤖 IEEE BSU AI Assistant
 
-Welcome! I can help you with:
-- 📋 **Branch info** — committees, leadership, structure
-- 📅 **Events** — upcoming and past activities
-- 🎓 **Membership** — how to join, benefits
-- 🌐 **General IEEE** — policies, conferences, standards
-
-Type your question below or try one of the examples!
+Ask me about the branch, committees, events, membership, or general IEEE topics.
 """
 
 EXAMPLE_QUESTIONS = [
@@ -41,94 +34,104 @@ class GradioUI:
     def __init__(self, agent, vectorstore=None):
         self.agent = agent
         self.vectorstore = vectorstore
+        self._chatbot = None
+        self._msg = None
+        self._session_id = None
 
     # ------------------------------------------------------------------
-    # Chat handler
+    # Helpers
     # ------------------------------------------------------------------
 
-    def _extract_text(self, content) -> str:
-        """Safely extract text from message content (str, list, or other)."""
+    @staticmethod
+    def _extract_text(content) -> str:
+        """Safely extract text from message content."""
         if isinstance(content, str):
             return content
         if isinstance(content, list):
-            # LangChain messages can have list content with text/tool_use blocks
             parts = []
-            for part in content:
-                if isinstance(part, str):
-                    parts.append(part)
-                elif isinstance(part, dict) and "text" in part:
-                    parts.append(part["text"])
+            for p in content:
+                if isinstance(p, str):
+                    parts.append(p)
+                elif isinstance(p, dict) and "text" in p:
+                    parts.append(p["text"])
             return "".join(parts)
         return str(content) if content else ""
 
     # ------------------------------------------------------------------
-    # Chat handler
+    # Chat handler — stream_mode="messages"
     # ------------------------------------------------------------------
 
-    def _chat(self, message: str, history: list[dict], session_id: str) -> Any:
-        """Process a user message and yield streaming response chunks."""
+    def _chat(self, message: str, history: list[dict], session_id: str):
+        """Process a user message and stream only the final AI answer."""
         if not message or not message.strip():
             yield history, ""
             return
 
-        # Build message list from history
+        # Build LangChain message list from Gradio history
         messages = []
         for entry in history:
-            messages.append((entry["role"], entry["content"]))
+            role = "human" if entry.get("role") == "user" else "assistant"
+            messages.append((role, entry.get("content", "")))
         messages.append(("human", message))
 
         config = {"configurable": {"thread_id": session_id}}
 
-        # Try streaming, fall back to invoke
+        full_response = ""
         try:
-            full_response = ""
-            for chunk in self.agent.stream(messages, config=config):
-                # Extract token from streaming chunk
-                if isinstance(chunk, dict):
-                    for node_output in chunk.values():
-                        if isinstance(node_output, dict) and "messages" in node_output:
-                            for msg in node_output["messages"]:
-                                content = self._extract_text(getattr(msg, "content", ""))
-                                if content:
-                                    full_response += content
-                                    history_with_response = history + [
-                                        {"role": "user", "content": message},
-                                        {"role": "assistant", "content": full_response},
-                                    ]
-                                    yield history_with_response, ""
+            for event in self.agent.stream(messages, config=config):
+                # stream_mode="messages" yields (message_chunk, metadata) tuples
+                if isinstance(event, tuple) and len(event) == 2:
+                    msg_chunk, _metadata = event
                 else:
-                    content = self._extract_text(getattr(chunk, "content", str(chunk)))
-                    if content:
-                        full_response += content
-                        history_with_response = history + [
-                            {"role": "user", "content": message},
-                            {"role": "assistant", "content": full_response},
-                        ]
-                        yield history_with_response, ""
+                    continue
 
-            # If streaming produced no output, fall back to invoke
+                # Only show AIMessage / AIMessageChunk text content
+                if not isinstance(msg_chunk, (AIMessage, AIMessageChunk)):
+                    continue
+                if getattr(msg_chunk, "tool_calls", None):
+                    continue
+
+                content = self._extract_text(getattr(msg_chunk, "content", ""))
+                if not content:
+                    continue
+
+                full_response += content
+                yield (
+                    history + [
+                        {"role": "user", "content": message},
+                        {"role": "assistant", "content": full_response},
+                    ],
+                    "",
+                )
+
+            # Fallback: if streaming gave nothing, use invoke
             if not full_response:
                 result = self.agent.invoke(messages, config=config)
                 if isinstance(result, dict) and "messages" in result:
-                    last_msg = result["messages"][-1]
-                    full_response = self._extract_text(getattr(last_msg, "content", str(last_msg)))
-                else:
-                    full_response = str(result)
+                    for msg in reversed(result["messages"]):
+                        if isinstance(msg, AIMessage) and not getattr(msg, "tool_calls", None):
+                            full_response = self._extract_text(msg.content)
+                            break
+                if not full_response:
+                    full_response = "I couldn't generate a response. Please try again."
 
-                history_with_response = history + [
-                    {"role": "user", "content": message},
-                    {"role": "assistant", "content": full_response},
-                ]
-                yield history_with_response, ""
+                yield (
+                    history + [
+                        {"role": "user", "content": message},
+                        {"role": "assistant", "content": full_response},
+                    ],
+                    "",
+                )
 
         except Exception as e:
             logger.exception("Chat error")
-            error_msg = f"⚠️ Sorry, something went wrong: {e}"
-            history_with_error = history + [
-                {"role": "user", "content": message},
-                {"role": "assistant", "content": error_msg},
-            ]
-            yield history_with_error, ""
+            yield (
+                history + [
+                    {"role": "user", "content": message},
+                    {"role": "assistant", "content": f"⚠️ Error: {e}"},
+                ],
+                "",
+            )
 
     # ------------------------------------------------------------------
     # Status helpers
@@ -140,37 +143,32 @@ class GradioUI:
 
         tracing = get_tracing_status()
         tracing_dot = "🟢" if tracing.get("enabled") else "🔴"
-        tracing_text = (
-            f"Project: {tracing['project']}"
-            if tracing.get("enabled")
-            else "Disabled"
-        )
+        tracing_text = f"Project: {tracing['project']}" if tracing.get("enabled") else "Disabled"
 
-        kb_status = "🟢 Connected"
+        kb_status = "🟢"
         kb_vectors = "N/A"
         if self.vectorstore:
             try:
                 stats = self.vectorstore.get_index_stats()
                 kb_vectors = f"{stats.get('total_vectors', 0):,} vectors"
             except Exception:
-                kb_status = "🔴 Error"
+                kb_status = "🔴"
+                kb_vectors = "Error"
 
         return f"""
-        <div class="status-panel">
-            <h4 style="margin:0 0 10px;color:#FFD100;">📊 System Status</h4>
-            <div class="status-item">🤖 <b>Model:</b> Gemini 2.5 Flash</div>
-            <div class="status-item">🧠 <b>Fallback:</b> Gemini 2.5 Flash-Lite</div>
-            <div class="status-item">{kb_status.split()[0]} <b>Knowledge Base:</b> {kb_vectors}</div>
-            <div class="status-item">{tracing_dot} <b>Tracing:</b> {tracing_text}</div>
+        <div class="ieee-status-panel">
+            <h4>📊 System Status</h4>
+            <div class="si">🤖 <b>Model:</b> Gemini 2.5 Flash</div>
+            <div class="si">🔄 <b>Fallback:</b> Flash-Lite (auto on quota)</div>
+            <div class="si">{kb_status} <b>KB:</b> {kb_vectors}</div>
+            <div class="si">{tracing_dot} <b>Tracing:</b> {tracing_text}</div>
         </div>
         """
 
     def _health_check(self) -> str:
-        """API health check endpoint."""
         return "ok"
 
     def _status_check(self) -> dict:
-        """API status endpoint returning model + KB health."""
         result = {
             "model": "gemini-2.5-flash",
             "fallback": "gemini-2.5-flash-lite",
@@ -178,8 +176,7 @@ class GradioUI:
         }
         if self.vectorstore:
             try:
-                stats = self.vectorstore.get_index_stats()
-                result["knowledge_base"] = stats
+                result["knowledge_base"] = self.vectorstore.get_index_stats()
             except Exception as e:
                 result["knowledge_base"] = {"error": str(e)}
         return result
@@ -191,7 +188,6 @@ class GradioUI:
     def build(self) -> gr.Blocks:
         """Construct and return the Gradio Blocks application."""
         self._theme = IEEETheme()
-        self._css = CUSTOM_CSS
 
         with gr.Blocks(
             title="IEEE BSU AI Chatbot",
@@ -204,11 +200,11 @@ class GradioUI:
             # ---- Header ----
             gr.HTML(
                 """
-                <div style="text-align:center; padding:16px 0 8px;">
-                    <h1 style="color:#00629B; margin:0; font-family:Montserrat,sans-serif;">
+                <div style="text-align:center;padding:14px 0 6px;">
+                    <h1 style="color:#00629B;margin:0;font-family:Montserrat,sans-serif;font-size:1.6rem;">
                         🤖 IEEE BSU AI Assistant
                     </h1>
-                    <p style="color:#506D8C; margin:4px 0 0; font-size:0.95rem;">
+                    <p style="margin:4px 0 0;font-size:0.88rem;opacity:.75;">
                         IEEE Beni-Suef University Student Branch • Egypt Section • Region 8
                     </p>
                 </div>
@@ -220,9 +216,8 @@ class GradioUI:
                 with gr.Column(scale=4):
                     chatbot = gr.Chatbot(
                         value=[],
-                        height=520,
+                        height=500,
                         show_label=False,
-                        avatar_images=(None, None),
                         placeholder=WELCOME_MESSAGE,
                     )
 
@@ -234,13 +229,13 @@ class GradioUI:
                             container=False,
                         )
                         send_btn = gr.Button(
-                            "Send",
+                            "Send ➤",
                             variant="primary",
                             scale=1,
-                            min_width=80,
+                            min_width=90,
                         )
 
-                    # Example questions
+                    # Example questions — simple click-to-fill, no fn
                     gr.Examples(
                         examples=EXAMPLE_QUESTIONS,
                         inputs=msg,
@@ -248,7 +243,7 @@ class GradioUI:
                     )
 
                 # ---- Sidebar ----
-                with gr.Column(scale=1, min_width=260):
+                with gr.Column(scale=1, min_width=240):
                     status_html = gr.HTML(value=self._get_status_html)
 
                     gr.Markdown("### ⚙️ Controls")
@@ -259,58 +254,53 @@ class GradioUI:
                         """
                         ---
                         ### ℹ️ About
-                        Built with LangChain, Gemini, and Pinecone.
-                        Open source on [GitHub](https://github.com/yousefkoriem/IEEE-AI-Chatbot).
+                        LangChain · Gemini · Pinecone
+                        [GitHub](https://github.com/yousefkoriem/IEEE-AI-Chatbot)
                         """
                     )
 
             # ---- Event handlers ----
-
-            # Chat submit (Enter key)
             msg.submit(
                 fn=self._chat,
                 inputs=[msg, chatbot, session_id],
                 outputs=[chatbot, msg],
                 api_name="chat",
             )
-
-            # Chat submit (Send button)
             send_btn.click(
                 fn=self._chat,
                 inputs=[msg, chatbot, session_id],
                 outputs=[chatbot, msg],
                 api_name=False,
             )
-
-            # Clear chat
             clear_btn.click(
                 fn=lambda: ([], str(uuid.uuid4())),
                 outputs=[chatbot, session_id],
                 api_name=False,
             )
-
-            # Refresh status
             refresh_btn.click(
                 fn=self._get_status_html,
                 outputs=[status_html],
                 api_name=False,
             )
 
-            # ---- API-only endpoints (no UI component) ----
-            health_btn = gr.Button(visible=False)
-            health_output = gr.Textbox(visible=False)
-            health_btn.click(
-                fn=self._health_check,
-                outputs=[health_output],
-                api_name="health",
-            )
+            # ---- Hidden API-only endpoints ----
+            _hbtn = gr.Button(visible=False)
+            _hout = gr.Textbox(visible=False)
+            _hbtn.click(fn=self._health_check, outputs=[_hout], api_name="health")
 
-            status_btn = gr.Button(visible=False)
-            status_output = gr.JSON(visible=False)
-            status_btn.click(
-                fn=self._status_check,
-                outputs=[status_output],
-                api_name="status",
-            )
+            _sbtn = gr.Button(visible=False)
+            _sout = gr.JSON(visible=False)
+            _sbtn.click(fn=self._status_check, outputs=[_sout], api_name="status")
+
+            # Store refs for launch
+            self._demo = demo
 
         return demo
+
+    def launch(self, **kwargs):
+        """Launch with theme and CSS passed to launch() per Gradio 6.0 API."""
+        self._demo.launch(
+            theme=self._theme,
+            css=CUSTOM_CSS,
+            **kwargs,
+        )

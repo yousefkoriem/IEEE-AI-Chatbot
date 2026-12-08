@@ -1,17 +1,17 @@
-"""IEEE × CS × CIS blended Gradio theme."""
+"""IEEE × CS × CIS blended Gradio theme — light & dark mode safe."""
 
 import gradio as gr
 
 
 class IEEETheme(gr.themes.Soft):
-    """Custom theme blending IEEE, Computer Society, and CIS brand colours.
+    """Custom theme blending IEEE, CS, and CIS brand colours.
 
     Palette:
         Primary   #00629B  IEEE Blue (master brand)
         Secondary #00B5E2  IEEE Cyan (CIS accent)
         Accent    #FFD100  IEEE Yellow (CIS tertiary)
-        Bg        #F7F9FC  Soft blue-white
-        Text      #1A1A2E  Near-black
+    All background/text tokens are left as theme-managed so Gradio's
+    built-in dark-mode handling works correctly.
     """
 
     def __init__(self):
@@ -59,11 +59,8 @@ class IEEETheme(gr.themes.Soft):
             font_mono=("JetBrains Mono", "ui-monospace", "monospace"),
         )
 
-        # Global style overrides
+        # Only override colours that don't break dark mode
         self.set(
-            body_background_fill="#F7F9FC",
-            body_text_color="#1A1A2E",
-            block_title_text_color="#00629B",
             button_primary_background_fill="#00629B",
             button_primary_background_fill_hover="#004163",
             button_primary_text_color="#FFFFFF",
@@ -72,100 +69,94 @@ class IEEETheme(gr.themes.Soft):
             button_secondary_text_color="#FFFFFF",
             input_border_color="#CCE5F1",
             input_border_color_focus="#00629B",
-            checkbox_background_color="#00629B",
-            checkbox_label_text_color="#1A1A2E",
         )
 
 
 # ------------------------------------------------------------------
-# Custom CSS
+# Custom CSS — light + dark mode safe via CSS variables
 # ------------------------------------------------------------------
 
 CUSTOM_CSS = """
 /* Google Font import */
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=JetBrains+Mono&display=swap');
 
-/* Header gradient: IEEE Blue → CIS Cyan */
-.gradio-container > .main > .wrap > .contain > .tabs > .tab-nav {
-    background: linear-gradient(135deg, #00629B 0%, #00B5E2 100%) !important;
-}
-
-/* Chat bubble styles */
-.message.bot .message-content {
+/* ── Chat bubble accents ─────────────────────────────────────────── */
+/* Use border-only accents so background stays theme-managed */
+.message-row.bot-row .bot {
     border-left: 3px solid #00B5E2 !important;
-    background: #F7F9FC !important;
 }
-
-.message.user .message-content {
+.message-row.user-row .user {
     border-left: 3px solid #00629B !important;
 }
 
-/* Confidence badges */
-.confidence-high {
-    background: #00629B;
-    color: white;
-    padding: 2px 8px;
-    border-radius: 12px;
-    font-size: 0.75rem;
-    font-weight: 600;
+/* ── Status panel — explicit colours so it always reads correctly ── */
+.ieee-status-panel {
+    background: linear-gradient(160deg, #00629B 0%, #004163 100%);
+    color: #FFFFFF !important;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+.ieee-status-panel h4 {
+    margin: 0 0 8px;
+    color: #FFD100 !important;
+    font-size: 0.95rem;
+}
+.ieee-status-panel .si {
+    margin: 3px 0;
+    color: #FFFFFF !important;
+}
+.ieee-status-panel b {
+    color: #CCF3FB !important;
 }
 
-.confidence-medium {
-    background: #FFD100;
-    color: #1A1A2E;
-    padding: 2px 8px;
-    border-radius: 12px;
-    font-size: 0.75rem;
-    font-weight: 600;
+/* ── Dark mode overrides ─────────────────────────────────────────── */
+/* Prevent white-on-white in dark mode for standard elements */
+.dark .prose,
+.dark .prose p,
+.dark .prose li,
+.dark .prose h1,
+.dark .prose h2,
+.dark .prose h3 {
+    color: var(--body-text-color) !important;
 }
 
-.confidence-low {
-    background: #E74C3C;
-    color: white;
-    padding: 2px 8px;
-    border-radius: 12px;
-    font-size: 0.75rem;
-    font-weight: 600;
+/* Examples table — ensure readable in both modes */
+.dark .examples-table td,
+.dark .examples-table th,
+.dark table td,
+.dark table th {
+    color: var(--body-text-color) !important;
+    background: var(--background-fill-secondary) !important;
+    border-color: var(--border-color-primary) !important;
+}
+.examples-table td,
+.examples-table th,
+table td,
+table th {
+    color: var(--body-text-color);
+    border-color: var(--border-color-primary);
 }
 
-/* Suggestion chips */
+/* ── Confidence badges ───────────────────────────────────────────── */
+.conf-high   { background:#00629B; color:#fff; padding:2px 8px; border-radius:12px; font-size:.75rem; font-weight:600; }
+.conf-medium { background:#FFD100; color:#1A1A2E; padding:2px 8px; border-radius:12px; font-size:.75rem; font-weight:600; }
+.conf-low    { background:#E74C3C; color:#fff; padding:2px 8px; border-radius:12px; font-size:.75rem; font-weight:600; }
+
+/* ── Suggestion chips ────────────────────────────────────────────── */
 .suggestion-chip {
     display: inline-block;
-    background: #E6F9FD;
+    background: transparent;
     border: 1px solid #00B5E2;
     color: #00629B;
-    padding: 6px 14px;
+    padding: 5px 13px;
     border-radius: 20px;
     margin: 4px;
     cursor: pointer;
-    font-size: 0.85rem;
-    transition: all 0.2s;
+    font-size: .85rem;
+    transition: all .2s;
 }
-
-.suggestion-chip:hover {
-    background: #00B5E2;
-    color: white;
-}
-
-/* IEEE Yellow accent for highlights */
-.highlight-accent {
-    color: #FFD100;
-}
-
-/* Sidebar status panel */
-.status-panel {
-    background: linear-gradient(180deg, #00629B 0%, #004163 100%);
-    color: white;
-    padding: 16px;
-    border-radius: 8px;
-    font-size: 0.85rem;
-}
-
-.status-panel .status-item {
-    margin: 4px 0;
-}
-
-.status-dot-green { color: #2ECC71; }
-.status-dot-red { color: #E74C3C; }
-.status-dot-yellow { color: #FFD100; }
+.dark .suggestion-chip { color: #00B5E2; }
+.suggestion-chip:hover { background:#00B5E2; color:#fff; border-color:#00B5E2; }
 """
