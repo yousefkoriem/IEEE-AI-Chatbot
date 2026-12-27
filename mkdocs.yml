@@ -1,0 +1,74 @@
+site_name: IEEE BSU AI Chatbot
+site_description: RAG & tool-calling AI assistant for the IEEE Beni Suef Student Branch
+site_author: IEEE Beni Suef Student Branch (cics.benisuef.ieee)
+
+# Overridden automatically by .github/workflows/docs.yml so ownership transfers work with zero edits.
+site_url: !ENV [MKDOCS_SITE_URL, "https://cics.benisuef.ieee.github.io/IEEE-AI-Chatbot/"]
+repo_url: !ENV [MKDOCS_REPO_URL, "https://github.com/cics.benisuef.ieee/IEEE-AI-Chatbot"]
+repo_name: !ENV [MKDOCS_REPO_NAME, "cics.benisuef.ieee/IEEE-AI-Chatbot"]
+edit_uri: edit/main/docs/
+
+docs_dir: docs
+exclude_docs: |
+  sketches/**
+  pdf/**
+  ppt/**
+  doc/**
+
+theme:
+  name: material
+  language: en
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue
+      accent: amber
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: light blue
+      accent: amber
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.instant
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - Architecture: architecture.md
+  - Agents & Prompts: agents.md
+  - Retrieval & Ingestion: retrieval.md
+  - REST API: api.md
+  - Deployment:
+      - Hugging Face Spaces: deployment_hf_spaces.md
+      - GitHub Pages & Transfer: github-pages.md
+  - Testing & Evaluation: testing.md
+  - Team Structure: ieee_sb_team.md

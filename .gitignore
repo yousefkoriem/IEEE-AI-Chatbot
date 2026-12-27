@@ -215,6 +215,7 @@ chat_history.db-wal
 evaluation/results/
 test-results/
 playwright-report/
+site/
 
 # WSL memory file
 *memory*

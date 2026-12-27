@@ -36,6 +36,10 @@ dev = [
     "httpx>=0.28,<1",
     "playwright>=1.50,<2",
 ]
+docs = [
+    "mkdocs-material>=9.5,<10",
+    "pygments>=2.20,<3",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

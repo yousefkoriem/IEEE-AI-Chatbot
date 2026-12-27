@@ -1,47 +1,51 @@
 # Deploy to Hugging Face Spaces
 
-## 1) Create Space
+The app runs on the **free CPU tier** of Hugging Face Spaces using the Gradio SDK.
 
-- Create a new **Gradio** Space.
-- Set SDK to Gradio.
+## 1. Create a Gradio Space
 
-## 2) Push repository
+Create a new **Gradio** Space targeting Python **3.11**.
 
-Push this repository contents so Space includes:
+## 2. Configure Space Secrets & Variables
 
-- `app.py` (entrypoint)
-- `requirements.txt`
-- `src/ieee_ai_chatbot/*`
+In **Space Settings → Variables and secrets**, set:
 
-## 3) Add Space secrets
+| Name | Required | Default / Notes |
+|---|---|---|
+| `GOOGLE_API_KEY` | Yes | Gemini chat + embedding calls |
+| `PINECONE_API_KEY` | Yes | Pinecone index access |
+| `PINECONE_INDEX_NAME` | Yes | e.g., `ieee-bsu-ai-chatbot` |
+| `PINECONE_NAMESPACE` | Recommended | `default` |
+| `CHAT_MODEL` | Optional | `gemini-2.5-flash-lite` (or `gemini-2.5-flash`) |
+| `CHAT_MODEL_FALLBACK` | Optional | `gemini-2.5-flash-lite` |
+| `EMBEDDING_MODEL` | Optional | `models/gemini-embedding-001` |
+| `THINKING_BUDGET` | Optional | `0` (lowest latency) |
+| `AGENT_MODE` | Optional | `rag` *(on `main`)* |
+| `LANGSMITH_TRACING` | Optional | `true` / `false` |
+| `LANGSMITH_API_KEY` | Optional | Required if tracing is enabled |
+| `LANGSMITH_PROJECT` | Optional | `IEEE-AI-Chatbot` |
 
-In Space Settings → Variables and secrets:
+## 3. Dependencies
 
-- `GOOGLE_API_KEY`
-- `PINECONE_API_KEY`
-- `PINECONE_INDEX_NAME`
-- `PINECONE_NAMESPACE`
-- `PINECONE_CLOUD`
-- `PINECONE_REGION`
-- `CHAT_MODEL` (default: `gemini-2.5-flash-lite`)
-- `EMBEDDING_MODEL` (default: `models/gemini-embedding-001`)
-- `WEBSITE_DEFAULT_URL` (default: `https://ieee-mangment.vercel.app/`)
-- `WEBSITE_MAX_PAGES` (default: `25`)
-- `WEBSITE_TIMEOUT_SECONDS` (default: `20`)
+Hugging Face Spaces installs `requirements.txt` (not `pyproject.toml` / `uv.lock`).
 
-Optional LangSmith:
+- Never add dev-only packages (`pytest`, `playwright`, `mkdocs-material`) to `requirements.txt`.
+- Keep `pydantic` compatible with the Space's `gradio[mcp]` extra (for example, `gradio==6.26.0` requires `pydantic>=2.11.10,<=2.12.5`).
 
-- `LANGSMITH_TRACING=true`
-- `LANGSMITH_API_KEY`
-- `LANGSMITH_PROJECT`
+## 4. Push to the Space
 
-## 4) Runtime notes
+Authenticate with `hf auth login` (do **not** embed raw tokens in git remote URLs), then push your chosen branch:
 
-- This project targets Python `>=3.11` for better Spaces compatibility.
-- If your Space uses a different default Python, set a compatible version in Space settings when available.
+```bash
+git remote add hf https://huggingface.co/spaces/<owner>/<space-name>
+git push hf <branch>:main
+```
 
-## 5) Verify
+!!! note "Branch note"
+    - `main` runs the unified layered `src/ieee_ai_chatbot/` app with the embedded `/api/v1` REST API and ingestion tabs.
+    - `version3` runs the earlier standalone LangGraph tool-calling app.
 
-- Open the Space UI.
-- In **Status** tab, verify `ready: yes` and LangSmith status.
-- Upload a sample PDF/PPT and ask a question in **Chat** tab.
+## 5. Runtime Notes & Verification
+
+- Free Spaces sleep when idle; the first request after sleep incurs a cold start (tens of seconds) plus Pinecone reconnect.
+- After deployment finishes (`RUNNING`), check `/health` and `/status` (or `/api/v1/health` and `/api/v1/status` on `main`), then test both English (`Who are the High Board members?`) and Arabic (`مين رئيس الفرع؟`) queries.

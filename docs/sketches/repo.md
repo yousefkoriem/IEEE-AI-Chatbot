@@ -32,12 +32,22 @@
 ## Layout
 
 ```text
+├── .github/
+│   └── workflows/
+│       └── docs.yml (61 lines)
 ├── .vscode/
 │   └── settings.json (4 lines)
 ├── docs/
-│   ├── architecture.md (29 lines)
-│   ├── deployment_hf_spaces.md (47 lines)
-│   └── ieee_sb_team.md (52 lines)
+│   ├── agents.md (38 lines)
+│   ├── api.md (62 lines)
+│   ├── architecture.md (53 lines)
+│   ├── deployment_hf_spaces.md (51 lines)
+│   ├── getting-started.md (97 lines)
+│   ├── github-pages.md (51 lines)
+│   ├── ieee_sb_team.md (52 lines)
+│   ├── index.md (51 lines)
+│   ├── retrieval.md (52 lines)
+│   └── testing.md (54 lines)
 ├── evaluation/
 │   ├── prompts/
 │   │   └── focused.txt (7 lines)
@@ -55,7 +65,7 @@
 │   ├── file_sketcher.py (526 lines)
 │   ├── push_hf.sh (34 lines)
 │   ├── regression_test.sh (57 lines)
-│   ├── repo_sketcher.py (440 lines)
+│   ├── repo_sketcher.py (441 lines)
 │   └── verify_api.sh (41 lines)
 ├── src/
 │   ├── ieee_ai_chatbot/
@@ -156,14 +166,15 @@
 │   ├── test_summarization_leak.py (113 lines)
 │   └── test_validation.py (217 lines)
 ├── .env.example (59 lines)
-├── .gitignore (220 lines)
+├── .gitignore (221 lines)
 ├── .python-version (1 lines)
 ├── AGENTS.md (98 lines)
 ├── IMPLEMENTATION_PLAN.md (335 lines)
 ├── README.md (138 lines)
 ├── app.py (56 lines)
 ├── app_api.py (45 lines)
-├── pyproject.toml (48 lines)
+├── mkdocs.yml (74 lines)
+├── pyproject.toml (52 lines)
 ├── requirements.txt (23 lines)
 └── walkthrough.md (108 lines)
 ```
@@ -173,20 +184,29 @@
 | Path | Kind | Lines | Purpose | Skeleton |
 |---|---|---:|---|---|
 | `.env.example` | env | 59 | Environment variable template (values omitted) | [files/.env.example.md](files/.env.example.md) |
-| `.gitignore` | text | 220 | — | [files/.gitignore.md](files/.gitignore.md) |
+| `.gitignore` | text | 221 | — | [files/.gitignore.md](files/.gitignore.md) |
 | `.python-version` | text | 1 | — | [files/.python-version.md](files/.python-version.md) |
 | `AGENTS.md` | markdown | 98 | AGENTS.md | [files/AGENTS.md.md](files/AGENTS.md.md) |
 | `IMPLEMENTATION_PLAN.md` | markdown | 335 | Fix Chatbot Answer Accuracy — Implementation Plan (v2) | [files/IMPLEMENTATION_PLAN.md.md](files/IMPLEMENTATION_PLAN.md.md) |
 | `README.md` | markdown | 138 | IEEE-AI-Chatbot | [files/README.md.md](files/README.md.md) |
 | `app.py` | python | 56 | HF Spaces entrypoint: Gradio UI + embedded FastAPI REST router on port 7860. | [files/app.py.md](files/app.py.md) |
 | `app_api.py` | python | 45 | IEEE AI Chatbot — Standalone REST API Entry Point =================================================… | [files/app_api.py.md](files/app_api.py.md) |
-| `pyproject.toml` | toml | 48 | TOML configuration | [files/pyproject.toml.md](files/pyproject.toml.md) |
+| `mkdocs.yml` | yaml | 74 | YAML document | [files/mkdocs.yml.md](files/mkdocs.yml.md) |
+| `pyproject.toml` | toml | 52 | TOML configuration | [files/pyproject.toml.md](files/pyproject.toml.md) |
 | `requirements.txt` | requirements | 23 | Python dependencies | [files/requirements.txt.md](files/requirements.txt.md) |
 | `walkthrough.md` | markdown | 108 | IEEE AI Chatbot — Improvement Walkthrough | [files/walkthrough.md.md](files/walkthrough.md.md) |
+| `.github/workflows/docs.yml` | yaml | 61 | YAML document | [files/.github/workflows/docs.yml.md](files/.github/workflows/docs.yml.md) |
 | `.vscode/settings.json` | json | 4 | JSON document | [files/.vscode/settings.json.md](files/.vscode/settings.json.md) |
-| `docs/architecture.md` | markdown | 29 | Architecture | [files/docs/architecture.md.md](files/docs/architecture.md.md) |
-| `docs/deployment_hf_spaces.md` | markdown | 47 | Deploy to Hugging Face Spaces | [files/docs/deployment_hf_spaces.md.md](files/docs/deployment_hf_spaces.md.md) |
+| `docs/agents.md` | markdown | 38 | Agents & Prompts | [files/docs/agents.md.md](files/docs/agents.md.md) |
+| `docs/api.md` | markdown | 62 | REST API | [files/docs/api.md.md](files/docs/api.md.md) |
+| `docs/architecture.md` | markdown | 53 | Architecture | [files/docs/architecture.md.md](files/docs/architecture.md.md) |
+| `docs/deployment_hf_spaces.md` | markdown | 51 | Deploy to Hugging Face Spaces | [files/docs/deployment_hf_spaces.md.md](files/docs/deployment_hf_spaces.md.md) |
+| `docs/getting-started.md` | markdown | 97 | Getting Started | [files/docs/getting-started.md.md](files/docs/getting-started.md.md) |
+| `docs/github-pages.md` | markdown | 51 | GitHub Pages & Repository Transfer | [files/docs/github-pages.md.md](files/docs/github-pages.md.md) |
 | `docs/ieee_sb_team.md` | markdown | 52 | IEEE Beni Suef Student Branch — Team Structure (Season 10) | [files/docs/ieee_sb_team.md.md](files/docs/ieee_sb_team.md.md) |
+| `docs/index.md` | markdown | 51 | IEEE BSU AI Chatbot | [files/docs/index.md.md](files/docs/index.md.md) |
+| `docs/retrieval.md` | markdown | 52 | Retrieval & Ingestion | [files/docs/retrieval.md.md](files/docs/retrieval.md.md) |
+| `docs/testing.md` | markdown | 54 | Testing & Evaluation | [files/docs/testing.md.md](files/docs/testing.md.md) |
 | `evaluation/__init__.py` | python | 1 | RAG evaluation package. | [files/evaluation/__init__.py.md](files/evaluation/__init__.py.md) |
 | `evaluation/ab_cases.json` | json | 56 | JSON document | [files/evaluation/ab_cases.json.md](files/evaluation/ab_cases.json.md) |
 | `evaluation/ab_config.json` | json | 23 | JSON document | [files/evaluation/ab_config.json.md](files/evaluation/ab_config.json.md) |
@@ -201,7 +221,7 @@
 | `scripts/file_sketcher.py` | python | 526 | FileSketcher — emit a compact, model-readable outline of a single file. Usage: python scripts/file_… | [files/scripts/file_sketcher.py.md](files/scripts/file_sketcher.py.md) |
 | `scripts/push_hf.sh` | shell | 34 | Shell script | [files/scripts/push_hf.sh.md](files/scripts/push_hf.sh.md) |
 | `scripts/regression_test.sh` | shell | 57 | Shell script | [files/scripts/regression_test.sh.md](files/scripts/regression_test.sh.md) |
-| `scripts/repo_sketcher.py` | python | 440 | RepoSketcher — generate a compact repo map plus one Markdown skeleton per file. Usage: python scrip… | [files/scripts/repo_sketcher.py.md](files/scripts/repo_sketcher.py.md) |
+| `scripts/repo_sketcher.py` | python | 441 | RepoSketcher — generate a compact repo map plus one Markdown skeleton per file. Usage: python scrip… | [files/scripts/repo_sketcher.py.md](files/scripts/repo_sketcher.py.md) |
 | `scripts/verify_api.sh` | shell | 41 | Shell script | [files/scripts/verify_api.sh.md](files/scripts/verify_api.sh.md) |
 | `src/ieee_ai_chatbot/__init__.py` | python | 14 | IEEE AI Chatbot — unified layered RAG and tool-calling agent package. | [files/src/ieee_ai_chatbot/__init__.py.md](files/src/ieee_ai_chatbot/__init__.py.md) |
 | `src/ieee_ai_chatbot/ab_testing.py` | python | 29 | Compatibility shim — implementation moved to ``ieee_ai_chatbot.services.ab_testing``. | [files/src/ieee_ai_chatbot/ab_testing.py.md](files/src/ieee_ai_chatbot/ab_testing.py.md) |
@@ -362,4 +382,4 @@
 
 `.env` and other secret files, `.git/`, `.venv/`, `__pycache__/`, lockfiles, databases, binaries, `docs/sketches/` itself, and `evaluation/results/` are never read or generated.
 
-_Included files: 115. Generated skeletons: 115._
+_Included files: 124. Generated skeletons: 124._

@@ -42,6 +42,7 @@ EXCLUDED_DIRS = {
     ".idea",
     "node_modules",
     ".gradio",
+    "site",
 }
 EXCLUDED_PREFIXES = ("docs/sketches/", "evaluation/results/")
 EXCLUDED_FILES = {
