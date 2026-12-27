@@ -41,11 +41,9 @@ The documentation setup is designed to survive repository ownership transfer wit
 3. **After transferring the repository on GitHub:**
    - Update your local git remote:
      ```bash
-     git remote set-url origin https://github.com/<new-owner>/<repo-name>.git
+     git remote set-url origin https://github.com/cics-benisuef-ieee/IEEE-AI-Chatbot.git
      ```
    - Confirm **Settings → Pages → Source** is still set to **GitHub Actions**.
    - Trigger **Actions → Deploy Docs to GitHub Pages → Run workflow** once to rebuild with the new owner URL.
-   - Optionally update the fallback defaults at the top of `mkdocs.yml` (used only for local builds when `MKDOCS_*` env vars are unset).
-
-!!! note "GitHub handle characters"
-    GitHub organization and user handles only allow alphanumeric characters and hyphens (not dots `.`). Whatever exact handle the new owner uses on GitHub, `.github/workflows/docs.yml` will automatically pick it up.
+   - Once published, the site will be available at `https://cics-benisuef-ieee.github.io/IEEE-AI-Chatbot/`.
+   - Fallback defaults at the top of `mkdocs.yml` are already pointed at `cics-benisuef-ieee/IEEE-AI-Chatbot` (used only for local builds when `MKDOCS_*` env vars are unset).
