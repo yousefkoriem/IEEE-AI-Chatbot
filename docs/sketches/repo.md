@@ -65,7 +65,7 @@
 │   │   │   ├── factory.py (45 lines)
 │   │   │   ├── prompts.py (106 lines)
 │   │   │   ├── rag_agent.py (409 lines)
-│   │   │   ├── tool_agent.py (254 lines)
+│   │   │   ├── tool_agent.py (262 lines)
 │   │   │   └── tools.py (135 lines)
 │   │   ├── core/
 │   │   │   ├── __init__.py (38 lines)
@@ -153,6 +153,7 @@
 │   ├── test_performance_and_retrieval.py (152 lines)
 │   ├── test_prompts.py (135 lines)
 │   ├── test_sketchers.py (209 lines)
+│   ├── test_summarization_leak.py (113 lines)
 │   └── test_validation.py (217 lines)
 ├── .env.example (59 lines)
 ├── .gitignore (220 lines)
@@ -225,7 +226,7 @@
 | `src/ieee_ai_chatbot/agents/factory.py` | python | 45 | Factory selecting the configured chat agent implementation. | [files/src/ieee_ai_chatbot/agents/factory.py.md](files/src/ieee_ai_chatbot/agents/factory.py.md) |
 | `src/ieee_ai_chatbot/agents/prompts.py` | python | 106 | Prompt templates and prompt configuration helpers. | [files/src/ieee_ai_chatbot/agents/prompts.py.md](files/src/ieee_ai_chatbot/agents/prompts.py.md) |
 | `src/ieee_ai_chatbot/agents/rag_agent.py` | python | 409 | Deterministic RAG agent using FallbackRetrievalChain + model-only LangChain agent. | [files/src/ieee_ai_chatbot/agents/rag_agent.py.md](files/src/ieee_ai_chatbot/agents/rag_agent.py.md) |
-| `src/ieee_ai_chatbot/agents/tool_agent.py` | python | 254 | ReAct tool-calling LangGraph RAG agent unified under BaseChatAgent. | [files/src/ieee_ai_chatbot/agents/tool_agent.py.md](files/src/ieee_ai_chatbot/agents/tool_agent.py.md) |
+| `src/ieee_ai_chatbot/agents/tool_agent.py` | python | 262 | ReAct tool-calling LangGraph RAG agent unified under BaseChatAgent. | [files/src/ieee_ai_chatbot/agents/tool_agent.py.md](files/src/ieee_ai_chatbot/agents/tool_agent.py.md) |
 | `src/ieee_ai_chatbot/agents/tools.py` | python | 135 | Dependency-injected tool factory for tool-calling LangGraph agents. | [files/src/ieee_ai_chatbot/agents/tools.py.md](files/src/ieee_ai_chatbot/agents/tools.py.md) |
 | `src/ieee_ai_chatbot/core/__init__.py` | python | 38 | Core abstractions, configuration, DTOs, exceptions, and text utilities. | [files/src/ieee_ai_chatbot/core/__init__.py.md](files/src/ieee_ai_chatbot/core/__init__.py.md) |
 | `src/ieee_ai_chatbot/core/config.py` | python | 172 | Environment-backed application settings and LangSmith helpers. | [files/src/ieee_ai_chatbot/core/config.py.md](files/src/ieee_ai_chatbot/core/config.py.md) |
@@ -282,6 +283,7 @@
 | `tests/test_performance_and_retrieval.py` | python | 152 | Offline tests for response-quality and latency optimizations. | [files/tests/test_performance_and_retrieval.py.md](files/tests/test_performance_and_retrieval.py.md) |
 | `tests/test_prompts.py` | python | 135 | Tests for prompts module. | [files/tests/test_prompts.py.md](files/tests/test_prompts.py.md) |
 | `tests/test_sketchers.py` | python | 209 | Tests for the FileSketcher and RepoSketcher scripts. | [files/tests/test_sketchers.py.md](files/tests/test_sketchers.py.md) |
+| `tests/test_summarization_leak.py` | python | 113 | Regression tests: SummarizationMiddleware output must not leak into streamed answers. | [files/tests/test_summarization_leak.py.md](files/tests/test_summarization_leak.py.md) |
 | `tests/test_validation.py` | python | 217 | Validation checks for API requests, config, ingestion, A/B, and sketchers. | [files/tests/test_validation.py.md](files/tests/test_validation.py.md) |
 | `tests/e2e/test_live_api.py` | python | 96 | Live API smoke tests. Opt-in: skipped unless ``E2E_BASE_URL`` points at a running server (a local `… | [files/tests/e2e/test_live_api.py.md](files/tests/e2e/test_live_api.py.md) |
 | `tests/e2e/test_ui_playwright.py` | python | 67 | Browser E2E via Playwright (opt-in). python -m playwright install chromium E2E_UI=1 E2E_BASE_URL=ht… | [files/tests/e2e/test_ui_playwright.py.md](files/tests/e2e/test_ui_playwright.py.md) |
@@ -353,10 +355,11 @@
 - `tests/test_integration.py` → `src/ieee_ai_chatbot/api.py`, `src/ieee_ai_chatbot/chat_history.py`, `src/ieee_ai_chatbot/config.py`, `src/ieee_ai_chatbot/ingest.py`, `src/ieee_ai_chatbot/rate_limiter.py`
 - `tests/test_performance_and_retrieval.py` → `src/ieee_ai_chatbot/agents/__init__.py`, `src/ieee_ai_chatbot/agents/prompts.py`, `src/ieee_ai_chatbot/rag/__init__.py`
 - `tests/test_prompts.py` → `src/ieee_ai_chatbot/config.py`, `src/ieee_ai_chatbot/prompts.py`
+- `tests/test_summarization_leak.py` → `src/ieee_ai_chatbot/agents/__init__.py`, `src/ieee_ai_chatbot/core/__init__.py`
 - `tests/test_validation.py` → `src/ieee_ai_chatbot/api.py`, `src/ieee_ai_chatbot/chat_history.py`, `src/ieee_ai_chatbot/config.py`, `src/ieee_ai_chatbot/ingest.py`, `src/ieee_ai_chatbot/prompts.py`, `src/ieee_ai_chatbot/rate_limiter.py`
 
 ## Excluded by policy
 
 `.env` and other secret files, `.git/`, `.venv/`, `__pycache__/`, lockfiles, databases, binaries, `docs/sketches/` itself, and `evaluation/results/` are never read or generated.
 
-_Included files: 114. Generated skeletons: 114._
+_Included files: 115. Generated skeletons: 115._

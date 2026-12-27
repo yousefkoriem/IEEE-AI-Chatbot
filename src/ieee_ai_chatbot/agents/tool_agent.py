@@ -110,7 +110,15 @@ class ToolCallingRAGAgent(BaseChatAgent):
 
     @staticmethod
     def _stream_item_text(item: Any) -> str | None:
-        chunk = item[0] if isinstance(item, tuple) else item
+        if isinstance(item, tuple):
+            chunk = item[0]
+            metadata = item[1] if len(item) > 1 else None
+            if isinstance(metadata, dict):
+                node = metadata.get("langgraph_node")
+                if node is not None and node != "model":
+                    return None
+        else:
+            chunk = item
         if not isinstance(chunk, (AIMessage, AIMessageChunk)):
             return None
         if getattr(chunk, "tool_calls", None):
