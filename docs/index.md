@@ -46,6 +46,6 @@ flowchart LR
 - [Retrieval & Ingestion](retrieval.md) — fallback chain, caching, extractors, and watcher
 - [REST API](api.md) — `/api/v1` endpoints, schemas, and examples
 - [Hugging Face Spaces](deployment_hf_spaces.md) — production Space setup and secrets
-- [GitHub Pages & Transfer](github-pages.md) — docs deployment and ownership-transfer checklist
+- [GitHub Pages & Forks](github-pages.md) — docs deployment for upstream and organization forks
 - [Testing & Evaluation](testing.md) — offline pytest, E2E, Playwright, and A/B harness
 - [Team Structure](ieee_sb_team.md) — IEEE Beni Suef Season 10 leadership and committees

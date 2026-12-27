@@ -1,4 +1,4 @@
-# GitHub Pages & Repository Transfer
+# GitHub Pages & Organization Forks
 
 These docs are built with **MkDocs Material** and deployed automatically by `.github/workflows/docs.yml`.
 
@@ -32,18 +32,22 @@ python -m mkdocs build --strict
 
 Build output goes to `site/` (gitignored). Generated code skeletons under `docs/sketches/` and local doc folders (`docs/pdf/`, `docs/ppt/`, `docs/doc/`) are excluded from the site via `exclude_docs` in `mkdocs.yml`.
 
-## Repository Owner Transfer Checklist
+## Hosting Docs on an Organization Fork
 
-The documentation setup is designed to survive repository ownership transfer with **zero manual link edits**:
+The documentation setup uses dynamic URLs so both the upstream repository and any fork build and deploy with **zero manual edits**:
 
 1. **Dynamic URLs in CI:** `.github/workflows/docs.yml` sets `MKDOCS_SITE_URL`, `MKDOCS_REPO_URL`, and `MKDOCS_REPO_NAME` automatically from `${{ github.repository_owner }}` and `${{ github.repository }}`.
 2. **Relative internal links:** All cross-page links inside `docs/*.md` are relative Markdown links, so navigation works regardless of owner or repo name.
-3. **After transferring the repository on GitHub:**
-   - Update your local git remote:
-     ```bash
-     git remote set-url origin https://github.com/cics-benisuef-ieee/IEEE-AI-Chatbot.git
-     ```
-   - Confirm **Settings → Pages → Source** is still set to **GitHub Actions**.
-   - Trigger **Actions → Deploy Docs to GitHub Pages → Run workflow** once to rebuild with the new owner URL.
-   - Once published, the site will be available at `https://cics-benisuef-ieee.github.io/IEEE-AI-Chatbot/`.
-   - Fallback defaults at the top of `mkdocs.yml` are already pointed at `cics-benisuef-ieee/IEEE-AI-Chatbot` (used only for local builds when `MKDOCS_*` env vars are unset).
+   - Upstream: `https://yousefkoriem.github.io/IEEE-AI-Chatbot/`
+   - Organization fork: `https://cics-benisuef-ieee.github.io/IEEE-AI-Chatbot/`
+3. **Set up GitHub Pages on the `cics-benisuef-ieee` fork:**
+   1. Fork `yousefkoriem/IEEE-AI-Chatbot` into `https://github.com/cics-benisuef-ieee`.
+   2. Open the fork's **Actions** tab and enable workflows (GitHub disables Actions by default on newly created forks).
+   3. Go to **Settings → Pages** in the fork and set **Source** to **GitHub Actions**.
+   4. Run **Actions → Deploy Docs to GitHub Pages → Run workflow** once to publish immediately; afterward, syncing `main` from upstream automatically redeploys the fork's Pages site whenever docs change.
+
+!!! tip "Optional secondary local remote"
+    To keep `origin` pointing at `yousefkoriem/IEEE-AI-Chatbot` while also having quick access to the organization fork locally:
+    ```bash
+    git remote add org https://github.com/cics-benisuef-ieee/IEEE-AI-Chatbot.git
+    ```

@@ -43,7 +43,7 @@
 │   ├── architecture.md (53 lines)
 │   ├── deployment_hf_spaces.md (51 lines)
 │   ├── getting-started.md (97 lines)
-│   ├── github-pages.md (49 lines)
+│   ├── github-pages.md (53 lines)
 │   ├── ieee_sb_team.md (52 lines)
 │   ├── index.md (51 lines)
 │   ├── retrieval.md (52 lines)
@@ -202,7 +202,7 @@
 | `docs/architecture.md` | markdown | 53 | Architecture | [files/docs/architecture.md.md](files/docs/architecture.md.md) |
 | `docs/deployment_hf_spaces.md` | markdown | 51 | Deploy to Hugging Face Spaces | [files/docs/deployment_hf_spaces.md.md](files/docs/deployment_hf_spaces.md.md) |
 | `docs/getting-started.md` | markdown | 97 | Getting Started | [files/docs/getting-started.md.md](files/docs/getting-started.md.md) |
-| `docs/github-pages.md` | markdown | 49 | GitHub Pages & Repository Transfer | [files/docs/github-pages.md.md](files/docs/github-pages.md.md) |
+| `docs/github-pages.md` | markdown | 53 | GitHub Pages & Organization Forks | [files/docs/github-pages.md.md](files/docs/github-pages.md.md) |
 | `docs/ieee_sb_team.md` | markdown | 52 | IEEE Beni Suef Student Branch — Team Structure (Season 10) | [files/docs/ieee_sb_team.md.md](files/docs/ieee_sb_team.md.md) |
 | `docs/index.md` | markdown | 51 | IEEE BSU AI Chatbot | [files/docs/index.md.md](files/docs/index.md.md) |
 | `docs/retrieval.md` | markdown | 52 | Retrieval & Ingestion | [files/docs/retrieval.md.md](files/docs/retrieval.md.md) |

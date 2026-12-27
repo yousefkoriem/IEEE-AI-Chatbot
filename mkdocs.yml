@@ -1,11 +1,11 @@
 site_name: IEEE BSU AI Chatbot
 site_description: RAG & tool-calling AI assistant for the IEEE Beni Suef Student Branch
-site_author: IEEE Beni Suef Student Branch (cics-benisuef-ieee)
+site_author: IEEE Beni Suef Student Branch
 
-# Overridden automatically by .github/workflows/docs.yml so ownership transfers work with zero edits.
-site_url: !ENV [MKDOCS_SITE_URL, "https://cics-benisuef-ieee.github.io/IEEE-AI-Chatbot/"]
-repo_url: !ENV [MKDOCS_REPO_URL, "https://github.com/cics-benisuef-ieee/IEEE-AI-Chatbot"]
-repo_name: !ENV [MKDOCS_REPO_NAME, "cics-benisuef-ieee/IEEE-AI-Chatbot"]
+# Overridden automatically by .github/workflows/docs.yml so both upstream and forks deploy cleanly with zero edits.
+site_url: !ENV [MKDOCS_SITE_URL, "https://yousefkoriem.github.io/IEEE-AI-Chatbot/"]
+repo_url: !ENV [MKDOCS_REPO_URL, "https://github.com/yousefkoriem/IEEE-AI-Chatbot"]
+repo_name: !ENV [MKDOCS_REPO_NAME, "yousefkoriem/IEEE-AI-Chatbot"]
 edit_uri: edit/main/docs/
 
 docs_dir: docs
@@ -69,6 +69,6 @@ nav:
   - REST API: api.md
   - Deployment:
       - Hugging Face Spaces: deployment_hf_spaces.md
-      - GitHub Pages & Transfer: github-pages.md
+      - GitHub Pages & Forks: github-pages.md
   - Testing & Evaluation: testing.md
   - Team Structure: ieee_sb_team.md
