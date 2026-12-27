@@ -171,7 +171,7 @@
 ├── AGENTS.md (98 lines)
 ├── IMPLEMENTATION_PLAN.md (335 lines)
 ├── README.md (138 lines)
-├── app.py (58 lines)
+├── app.py (87 lines)
 ├── app_api.py (45 lines)
 ├── mkdocs.yml (74 lines)
 ├── pyproject.toml (52 lines)
@@ -189,7 +189,7 @@
 | `AGENTS.md` | markdown | 98 | AGENTS.md | [files/AGENTS.md.md](files/AGENTS.md.md) |
 | `IMPLEMENTATION_PLAN.md` | markdown | 335 | Fix Chatbot Answer Accuracy — Implementation Plan (v2) | [files/IMPLEMENTATION_PLAN.md.md](files/IMPLEMENTATION_PLAN.md.md) |
 | `README.md` | markdown | 138 | IEEE-AI-Chatbot | [files/README.md.md](files/README.md.md) |
-| `app.py` | python | 58 | HF Spaces entrypoint: Gradio UI + embedded FastAPI REST router on port 7860. | [files/app.py.md](files/app.py.md) |
+| `app.py` | python | 87 | HF Spaces entrypoint: Gradio UI + embedded FastAPI REST router on port 7860. | [files/app.py.md](files/app.py.md) |
 | `app_api.py` | python | 45 | IEEE AI Chatbot — Standalone REST API Entry Point =================================================… | [files/app_api.py.md](files/app_api.py.md) |
 | `mkdocs.yml` | yaml | 74 | YAML document | [files/mkdocs.yml.md](files/mkdocs.yml.md) |
 | `pyproject.toml` | toml | 52 | TOML configuration | [files/pyproject.toml.md](files/pyproject.toml.md) |
