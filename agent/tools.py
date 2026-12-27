@@ -20,7 +20,6 @@ def init_tools(retriever, fallback_model):
         web_search,
         scrape_ieee_page,
         get_ieee_events,
-        suggest_followups
     ]
 
 @tool

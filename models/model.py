@@ -21,11 +21,17 @@ class GeminiModels:
         self.primary = ChatGoogleGenerativeAI(
             model=settings.chat_model,
             google_api_key=settings.google_api_key,
+            temperature=0.2,
+            max_output_tokens=settings.max_output_tokens,
+            thinking_budget=settings.thinking_budget,
             max_retries=2,
         )
         self.fallback = ChatGoogleGenerativeAI(
             model=settings.lite_model,
             google_api_key=settings.google_api_key,
+            temperature=0.2,
+            max_output_tokens=settings.max_output_tokens,
+            thinking_budget=settings.thinking_budget,
             max_retries=2,
         )
 
@@ -36,7 +42,9 @@ class GeminiModels:
         )
 
         logger.info(
-            "Models ready — primary: %s | fallback: %s",
+            "Models ready — primary: %s | fallback: %s (thinking_budget=%d, max_output_tokens=%d)",
             settings.chat_model,
             settings.lite_model,
+            settings.thinking_budget,
+            settings.max_output_tokens,
         )
