@@ -67,12 +67,8 @@ class GradioUI:
             yield history, ""
             return
 
-        # Build LangChain message list from Gradio history
-        messages = []
-        for entry in history:
-            role = "human" if entry.get("role") == "user" else "assistant"
-            messages.append((role, entry.get("content", "")))
-        messages.append(("human", message))
+        # Send only the new turn; MemorySaver tracks prior turns per thread_id.
+        messages = [("human", message)]
 
         config = {"configurable": {"thread_id": session_id}}
 
@@ -83,6 +79,11 @@ class GradioUI:
                 if isinstance(event, tuple) and len(event) == 2:
                     msg_chunk, _metadata = event
                 else:
+                    continue
+
+                # Skip internal middleware nodes (e.g. SummarizationMiddleware.before_model)
+                node = _metadata.get("langgraph_node") if isinstance(_metadata, dict) else None
+                if node is not None and node != "model":
                     continue
 
                 # Only show AIMessage / AIMessageChunk text content
