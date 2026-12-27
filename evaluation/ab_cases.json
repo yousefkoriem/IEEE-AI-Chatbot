@@ -1,0 +1,56 @@
+[
+  {
+    "id": "chair",
+    "question": "Who is the chairperson of IEEE BSU?",
+    "expect_any": ["Mohamed Sharaf"],
+    "forbid": []
+  },
+  {
+    "id": "board",
+    "question": "Who are the board of the branch?",
+    "expect_any": ["Mohamed Sharaf", "Amr Hassan", "Yousef Koriem"],
+    "forbid": []
+  },
+  {
+    "id": "high-board",
+    "question": "Who is the high board?",
+    "expect_any": ["Mohamed Sharaf", "Sahar Ehab"],
+    "forbid": ["Yousef Koriem"]
+  },
+  {
+    "id": "chatbot-authors",
+    "question": "Who made this chatbot?",
+    "expect_any": ["Yousef Koriem", "Nada Haimn", "Ahmed Moataz"],
+    "forbid": ["Google", "Gemini", "OpenAI"]
+  },
+  {
+    "id": "ai-head",
+    "question": "Who is the AI head?",
+    "expect_any": ["Yousef Koriem"],
+    "forbid": []
+  },
+  {
+    "id": "cs-chapter",
+    "question": "What is the Computer Society chapter about?",
+    "expect_any": ["computer", "society"],
+    "forbid": []
+  },
+  {
+    "id": "missing-event-date",
+    "question": "When is the next IEEE event?",
+    "expect_any": ["don't have", "don't have that information", "not have", "check the official"],
+    "forbid": []
+  },
+  {
+    "id": "general-ml",
+    "question": "What is machine learning?",
+    "expect_any": ["learning", "data", "model"],
+    "forbid": []
+  },
+  {
+    "id": "general-ieee",
+    "question": "What is IEEE?",
+    "expect_any": ["engineering", "technology", "professional"],
+    "forbid": []
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "cases": "ab_cases.json",
+  "repeats": 1,
+  "variants": [
+    {
+      "name": "baseline",
+      "overrides": {}
+    },
+    {
+      "name": "retriever-k8",
+      "overrides": {
+        "retriever_k": 8
+      }
+    },
+    {
+      "name": "focused-prompt",
+      "overrides": {
+        "temperature": 0.0
+      },
+      "prompt_file": "prompts/focused.txt"
+    }
+  ]
+}
