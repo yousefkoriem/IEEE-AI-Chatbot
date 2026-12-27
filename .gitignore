@@ -208,6 +208,13 @@ __marimo__/
 
 # Local databases
 chat_history.db
+chat_history.db-shm
+chat_history.db-wal
+
+# Generated A/B reports and browser artifacts
+evaluation/results/
+test-results/
+playwright-report/
 
 # WSL memory file
 *memory*

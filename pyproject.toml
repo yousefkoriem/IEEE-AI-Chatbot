@@ -33,4 +33,16 @@ where = ["src"]
 dev = [
     "pytest>=9,<10",
     "pytest-timeout>=2,<3",
+    "httpx>=0.28,<1",
+    "playwright>=1.50,<2",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+timeout = 300
+markers = [
+    "integration: offline tests that wire real components together",
+    "validation: input, config, ingestion, and sketcher validation",
+    "e2e: end-to-end tests (mostly opt-in)",
+    "live: hits real Gemini/Pinecone or a running server",
 ]

@@ -1,11 +1,18 @@
 """RAG and LangSmith evaluation entry points."""
 
 import logging
+import sys
+from pathlib import Path
 from typing import Any
 
 from langsmith import Client as LangSmithClient
 
+_SRC = Path(__file__).resolve().parents[1] / "src"
+if str(_SRC) not in sys.path:
+    sys.path.insert(0, str(_SRC))
+
 from evaluation.test_cases import SINGLE_TURN_TESTS, MULTI_TURN_TESTS
+from ieee_ai_chatbot.core.text import extract_text
 
 logger = logging.getLogger(__name__)
 
@@ -75,9 +82,9 @@ def evaluate_single_turn(agent, retriever) -> list[dict[str, Any]]:
         try:
             response = agent.invoke([("human", question)])
             if isinstance(response, dict) and "messages" in response:
-                answer = response["messages"][-1].content
+                answer = extract_text(response["messages"][-1])
             else:
-                answer = str(response)
+                answer = extract_text(response)
         except Exception as e:
             answer = f"ERROR: {e}"
 
@@ -132,9 +139,9 @@ def evaluate_multi_turn(agent) -> list[dict[str, Any]]:
                     config={"configurable": {"thread_id": f"eval-{conversation_name}"}},
                 )
                 if isinstance(response, dict) and "messages" in response:
-                    answer = response["messages"][-1].content
+                    answer = extract_text(response["messages"][-1])
                 else:
-                    answer = str(response)
+                    answer = extract_text(response)
                 answers.append(answer)
                 messages_so_far.append(("assistant", answer))
             except Exception as e:

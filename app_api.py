@@ -31,7 +31,7 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from ieee_ai_chatbot.api import build_api
+from ieee_ai_chatbot.interfaces.api import build_api
 
 # Build the standalone FastAPI app — importable by uvicorn as `app_api:api_app`
 api_app = build_api()
