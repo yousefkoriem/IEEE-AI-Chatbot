@@ -88,6 +88,7 @@ class ToolCallingRAGAgent(BaseChatAgent):
             google_api_key=self.settings.google_api_key,
             temperature=temperature if temperature is not None else self.settings.temperature,
             max_output_tokens=max_tokens if max_tokens is not None else self.settings.max_output_tokens,
+            thinking_budget=getattr(self.settings, "thinking_budget", 0),
             max_retries=2,
         )
 

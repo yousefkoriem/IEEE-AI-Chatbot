@@ -37,7 +37,7 @@
 ├── docs/
 │   ├── architecture.md (29 lines)
 │   ├── deployment_hf_spaces.md (47 lines)
-│   └── ieee_sb_team.md (50 lines)
+│   └── ieee_sb_team.md (52 lines)
 ├── evaluation/
 │   ├── prompts/
 │   │   └── focused.txt (7 lines)
@@ -63,13 +63,13 @@
 │   │   │   ├── __init__.py (37 lines)
 │   │   │   ├── base.py (5 lines)
 │   │   │   ├── factory.py (45 lines)
-│   │   │   ├── prompts.py (102 lines)
-│   │   │   ├── rag_agent.py (397 lines)
-│   │   │   ├── tool_agent.py (253 lines)
+│   │   │   ├── prompts.py (106 lines)
+│   │   │   ├── rag_agent.py (409 lines)
+│   │   │   ├── tool_agent.py (254 lines)
 │   │   │   └── tools.py (135 lines)
 │   │   ├── core/
 │   │   │   ├── __init__.py (38 lines)
-│   │   │   ├── config.py (160 lines)
+│   │   │   ├── config.py (172 lines)
 │   │   │   ├── exceptions.py (23 lines)
 │   │   │   ├── interfaces.py (110 lines)
 │   │   │   ├── models.py (88 lines)
@@ -95,10 +95,10 @@
 │   │   │   │   └── styles.py (659 lines)
 │   │   │   └── __init__.py (1 lines)
 │   │   ├── rag/
-│   │   │   ├── __init__.py (72 lines)
+│   │   │   ├── __init__.py (78 lines)
 │   │   │   ├── extractors.py (142 lines)
 │   │   │   ├── ingestion.py (377 lines)
-│   │   │   ├── retrievers.py (265 lines)
+│   │   │   ├── retrievers.py (387 lines)
 │   │   │   ├── stats.py (151 lines)
 │   │   │   ├── watcher.py (94 lines)
 │   │   │   └── web_search.py (254 lines)
@@ -150,10 +150,11 @@
 │   ├── test_config.py (110 lines)
 │   ├── test_ingest.py (109 lines)
 │   ├── test_integration.py (309 lines)
+│   ├── test_performance_and_retrieval.py (152 lines)
 │   ├── test_prompts.py (135 lines)
 │   ├── test_sketchers.py (209 lines)
 │   └── test_validation.py (217 lines)
-├── .env.example (50 lines)
+├── .env.example (59 lines)
 ├── .gitignore (220 lines)
 ├── .python-version (1 lines)
 ├── AGENTS.md (98 lines)
@@ -170,7 +171,7 @@
 
 | Path | Kind | Lines | Purpose | Skeleton |
 |---|---|---:|---|---|
-| `.env.example` | env | 50 | Environment variable template (values omitted) | [files/.env.example.md](files/.env.example.md) |
+| `.env.example` | env | 59 | Environment variable template (values omitted) | [files/.env.example.md](files/.env.example.md) |
 | `.gitignore` | text | 220 | — | [files/.gitignore.md](files/.gitignore.md) |
 | `.python-version` | text | 1 | — | [files/.python-version.md](files/.python-version.md) |
 | `AGENTS.md` | markdown | 98 | AGENTS.md | [files/AGENTS.md.md](files/AGENTS.md.md) |
@@ -184,7 +185,7 @@
 | `.vscode/settings.json` | json | 4 | JSON document | [files/.vscode/settings.json.md](files/.vscode/settings.json.md) |
 | `docs/architecture.md` | markdown | 29 | Architecture | [files/docs/architecture.md.md](files/docs/architecture.md.md) |
 | `docs/deployment_hf_spaces.md` | markdown | 47 | Deploy to Hugging Face Spaces | [files/docs/deployment_hf_spaces.md.md](files/docs/deployment_hf_spaces.md.md) |
-| `docs/ieee_sb_team.md` | markdown | 50 | IEEE Beni Suef Student Branch — Team Structure (Season 10) | [files/docs/ieee_sb_team.md.md](files/docs/ieee_sb_team.md.md) |
+| `docs/ieee_sb_team.md` | markdown | 52 | IEEE Beni Suef Student Branch — Team Structure (Season 10) | [files/docs/ieee_sb_team.md.md](files/docs/ieee_sb_team.md.md) |
 | `evaluation/__init__.py` | python | 1 | RAG evaluation package. | [files/evaluation/__init__.py.md](files/evaluation/__init__.py.md) |
 | `evaluation/ab_cases.json` | json | 56 | JSON document | [files/evaluation/ab_cases.json.md](files/evaluation/ab_cases.json.md) |
 | `evaluation/ab_config.json` | json | 23 | JSON document | [files/evaluation/ab_config.json.md](files/evaluation/ab_config.json.md) |
@@ -222,12 +223,12 @@
 | `src/ieee_ai_chatbot/agents/__init__.py` | python | 37 | Agents layer: unified BaseChatAgent hierarchy, prompts, tools, and factory. | [files/src/ieee_ai_chatbot/agents/__init__.py.md](files/src/ieee_ai_chatbot/agents/__init__.py.md) |
 | `src/ieee_ai_chatbot/agents/base.py` | python | 5 | Re-export of the shared BaseChatAgent interface. | [files/src/ieee_ai_chatbot/agents/base.py.md](files/src/ieee_ai_chatbot/agents/base.py.md) |
 | `src/ieee_ai_chatbot/agents/factory.py` | python | 45 | Factory selecting the configured chat agent implementation. | [files/src/ieee_ai_chatbot/agents/factory.py.md](files/src/ieee_ai_chatbot/agents/factory.py.md) |
-| `src/ieee_ai_chatbot/agents/prompts.py` | python | 102 | Prompt templates and prompt configuration helpers. | [files/src/ieee_ai_chatbot/agents/prompts.py.md](files/src/ieee_ai_chatbot/agents/prompts.py.md) |
-| `src/ieee_ai_chatbot/agents/rag_agent.py` | python | 397 | Deterministic RAG agent using FallbackRetrievalChain + model-only LangChain agent. | [files/src/ieee_ai_chatbot/agents/rag_agent.py.md](files/src/ieee_ai_chatbot/agents/rag_agent.py.md) |
-| `src/ieee_ai_chatbot/agents/tool_agent.py` | python | 253 | ReAct tool-calling LangGraph RAG agent unified under BaseChatAgent. | [files/src/ieee_ai_chatbot/agents/tool_agent.py.md](files/src/ieee_ai_chatbot/agents/tool_agent.py.md) |
+| `src/ieee_ai_chatbot/agents/prompts.py` | python | 106 | Prompt templates and prompt configuration helpers. | [files/src/ieee_ai_chatbot/agents/prompts.py.md](files/src/ieee_ai_chatbot/agents/prompts.py.md) |
+| `src/ieee_ai_chatbot/agents/rag_agent.py` | python | 409 | Deterministic RAG agent using FallbackRetrievalChain + model-only LangChain agent. | [files/src/ieee_ai_chatbot/agents/rag_agent.py.md](files/src/ieee_ai_chatbot/agents/rag_agent.py.md) |
+| `src/ieee_ai_chatbot/agents/tool_agent.py` | python | 254 | ReAct tool-calling LangGraph RAG agent unified under BaseChatAgent. | [files/src/ieee_ai_chatbot/agents/tool_agent.py.md](files/src/ieee_ai_chatbot/agents/tool_agent.py.md) |
 | `src/ieee_ai_chatbot/agents/tools.py` | python | 135 | Dependency-injected tool factory for tool-calling LangGraph agents. | [files/src/ieee_ai_chatbot/agents/tools.py.md](files/src/ieee_ai_chatbot/agents/tools.py.md) |
 | `src/ieee_ai_chatbot/core/__init__.py` | python | 38 | Core abstractions, configuration, DTOs, exceptions, and text utilities. | [files/src/ieee_ai_chatbot/core/__init__.py.md](files/src/ieee_ai_chatbot/core/__init__.py.md) |
-| `src/ieee_ai_chatbot/core/config.py` | python | 160 | Environment-backed application settings and LangSmith helpers. | [files/src/ieee_ai_chatbot/core/config.py.md](files/src/ieee_ai_chatbot/core/config.py.md) |
+| `src/ieee_ai_chatbot/core/config.py` | python | 172 | Environment-backed application settings and LangSmith helpers. | [files/src/ieee_ai_chatbot/core/config.py.md](files/src/ieee_ai_chatbot/core/config.py.md) |
 | `src/ieee_ai_chatbot/core/exceptions.py` | python | 23 | Domain exception hierarchy for IEEE AI Chatbot. | [files/src/ieee_ai_chatbot/core/exceptions.py.md](files/src/ieee_ai_chatbot/core/exceptions.py.md) |
 | `src/ieee_ai_chatbot/core/interfaces.py` | python | 110 | Abstract base classes defining contracts across architecture layers. | [files/src/ieee_ai_chatbot/core/interfaces.py.md](files/src/ieee_ai_chatbot/core/interfaces.py.md) |
 | `src/ieee_ai_chatbot/core/models.py` | python | 88 | Typed data transfer objects shared across layers. | [files/src/ieee_ai_chatbot/core/models.py.md](files/src/ieee_ai_chatbot/core/models.py.md) |
@@ -248,10 +249,10 @@
 | `src/ieee_ai_chatbot/interfaces/ui/tabs/chat_tab.py` | python | 190 | Chat tab builder. | [files/src/ieee_ai_chatbot/interfaces/ui/tabs/chat_tab.py.md](files/src/ieee_ai_chatbot/interfaces/ui/tabs/chat_tab.py.md) |
 | `src/ieee_ai_chatbot/interfaces/ui/tabs/ingest_tab.py` | python | 88 | Ingest tab builder. | [files/src/ieee_ai_chatbot/interfaces/ui/tabs/ingest_tab.py.md](files/src/ieee_ai_chatbot/interfaces/ui/tabs/ingest_tab.py.md) |
 | `src/ieee_ai_chatbot/interfaces/ui/tabs/vectors_tab.py` | python | 82 | Vectors inspection tab builder. | [files/src/ieee_ai_chatbot/interfaces/ui/tabs/vectors_tab.py.md](files/src/ieee_ai_chatbot/interfaces/ui/tabs/vectors_tab.py.md) |
-| `src/ieee_ai_chatbot/rag/__init__.py` | python | 72 | RAG layer: extractors, web search, retrievers, ingestion, watcher, and stats. | [files/src/ieee_ai_chatbot/rag/__init__.py.md](files/src/ieee_ai_chatbot/rag/__init__.py.md) |
+| `src/ieee_ai_chatbot/rag/__init__.py` | python | 78 | RAG layer: extractors, web search, retrievers, ingestion, watcher, and stats. | [files/src/ieee_ai_chatbot/rag/__init__.py.md](files/src/ieee_ai_chatbot/rag/__init__.py.md) |
 | `src/ieee_ai_chatbot/rag/extractors.py` | python | 142 | Document text extraction strategies and registry. | [files/src/ieee_ai_chatbot/rag/extractors.py.md](files/src/ieee_ai_chatbot/rag/extractors.py.md) |
 | `src/ieee_ai_chatbot/rag/ingestion.py` | python | 377 | Document, raw text, and website ingestion service. | [files/src/ieee_ai_chatbot/rag/ingestion.py.md](files/src/ieee_ai_chatbot/rag/ingestion.py.md) |
-| `src/ieee_ai_chatbot/rag/retrievers.py` | python | 265 | Retrieval strategies and Chain of Responsibility fallback pipeline. | [files/src/ieee_ai_chatbot/rag/retrievers.py.md](files/src/ieee_ai_chatbot/rag/retrievers.py.md) |
+| `src/ieee_ai_chatbot/rag/retrievers.py` | python | 387 | Retrieval strategies, caching, query expansion, and Chain of Responsibility pipeline. | [files/src/ieee_ai_chatbot/rag/retrievers.py.md](files/src/ieee_ai_chatbot/rag/retrievers.py.md) |
 | `src/ieee_ai_chatbot/rag/stats.py` | python | 151 | Knowledge base inspection, source listing, deletion, and chunk search service. | [files/src/ieee_ai_chatbot/rag/stats.py.md](files/src/ieee_ai_chatbot/rag/stats.py.md) |
 | `src/ieee_ai_chatbot/rag/watcher.py` | python | 94 | Filesystem watcher automatically syncing local docs into the vector store. | [files/src/ieee_ai_chatbot/rag/watcher.py.md](files/src/ieee_ai_chatbot/rag/watcher.py.md) |
 | `src/ieee_ai_chatbot/rag/web_search.py` | python | 254 | Web search fallback providers (Strategy + Registry patterns). | [files/src/ieee_ai_chatbot/rag/web_search.py.md](files/src/ieee_ai_chatbot/rag/web_search.py.md) |
@@ -278,6 +279,7 @@
 | `tests/test_config.py` | python | 110 | Tests for config module. | [files/tests/test_config.py.md](files/tests/test_config.py.md) |
 | `tests/test_ingest.py` | python | 109 | Tests for ingestion helpers and UI history normalization. | [files/tests/test_ingest.py.md](files/tests/test_ingest.py.md) |
 | `tests/test_integration.py` | python | 309 | Integration tests across wired components (offline, no API keys). These build the real router, real… | [files/tests/test_integration.py.md](files/tests/test_integration.py.md) |
+| `tests/test_performance_and_retrieval.py` | python | 152 | Offline tests for response-quality and latency optimizations. | [files/tests/test_performance_and_retrieval.py.md](files/tests/test_performance_and_retrieval.py.md) |
 | `tests/test_prompts.py` | python | 135 | Tests for prompts module. | [files/tests/test_prompts.py.md](files/tests/test_prompts.py.md) |
 | `tests/test_sketchers.py` | python | 209 | Tests for the FileSketcher and RepoSketcher scripts. | [files/tests/test_sketchers.py.md](files/tests/test_sketchers.py.md) |
 | `tests/test_validation.py` | python | 217 | Validation checks for API requests, config, ingestion, A/B, and sketchers. | [files/tests/test_validation.py.md](files/tests/test_validation.py.md) |
@@ -349,6 +351,7 @@
 - `tests/test_config.py` → `src/ieee_ai_chatbot/config.py`
 - `tests/test_ingest.py` → `src/ieee_ai_chatbot/ingest.py`, `src/ieee_ai_chatbot/ui_gradio.py`
 - `tests/test_integration.py` → `src/ieee_ai_chatbot/api.py`, `src/ieee_ai_chatbot/chat_history.py`, `src/ieee_ai_chatbot/config.py`, `src/ieee_ai_chatbot/ingest.py`, `src/ieee_ai_chatbot/rate_limiter.py`
+- `tests/test_performance_and_retrieval.py` → `src/ieee_ai_chatbot/agents/__init__.py`, `src/ieee_ai_chatbot/agents/prompts.py`, `src/ieee_ai_chatbot/rag/__init__.py`
 - `tests/test_prompts.py` → `src/ieee_ai_chatbot/config.py`, `src/ieee_ai_chatbot/prompts.py`
 - `tests/test_validation.py` → `src/ieee_ai_chatbot/api.py`, `src/ieee_ai_chatbot/chat_history.py`, `src/ieee_ai_chatbot/config.py`, `src/ieee_ai_chatbot/ingest.py`, `src/ieee_ai_chatbot/prompts.py`, `src/ieee_ai_chatbot/rate_limiter.py`
 
@@ -356,4 +359,4 @@
 
 `.env` and other secret files, `.git/`, `.venv/`, `__pycache__/`, lockfiles, databases, binaries, `docs/sketches/` itself, and `evaluation/results/` are never read or generated.
 
-_Included files: 113. Generated skeletons: 113._
+_Included files: 114. Generated skeletons: 114._

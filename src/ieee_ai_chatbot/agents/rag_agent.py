@@ -24,6 +24,7 @@ from ..rag.retrievers import (
     LocalFileRetriever,
     PineconeRetriever,
     WebSearchRetriever,
+    is_trivial_greeting,
 )
 from ..storage.vectorstores import get_vector_store
 from .prompts import build_prompt_config, build_system_prompt, build_user_prompt
@@ -89,6 +90,7 @@ class RAGAgent(BaseChatAgent):
             google_api_key=self.settings.google_api_key,
             temperature=temperature if temperature is not None else self.settings.temperature,
             max_output_tokens=max_tokens if max_tokens is not None else self.settings.max_output_tokens,
+            thinking_budget=getattr(self.settings, "thinking_budget", 0),
         )
 
     def _build_agent(self, llm: ChatGoogleGenerativeAI, system_prompt: str):
@@ -306,9 +308,13 @@ class RAGAgent(BaseChatAgent):
             full_text = answer_text
             yield answer_text, sources, run_id, confidence, [], None, chunk_ids_used
 
-        suggestions = self._generate_followup_suggestions(question, full_text, context)
+        suggestions = (
+            self._generate_followup_suggestions(question, full_text, context)
+            if getattr(self.settings, "stream_generate_suggestions", False) and full_text.strip()
+            else []
+        )
         html_answer, _ = self._annotate_citations(full_text, docs)
-        yield "", sources, run_id, confidence, suggestions or [], html_answer, chunk_ids_used
+        yield "", sources, run_id, confidence, suggestions, html_answer, chunk_ids_used
 
     async def answer_stream_async(self, question: str, history_text: str = ""):
         docs, confidence = self._retrieve_docs(question)
@@ -346,9 +352,13 @@ class RAGAgent(BaseChatAgent):
                 yield val
             return
 
-        suggestions = self._generate_followup_suggestions(question, full_text, context)
+        suggestions = (
+            self._generate_followup_suggestions(question, full_text, context)
+            if getattr(self.settings, "stream_generate_suggestions", False) and full_text.strip()
+            else []
+        )
         html_answer, _ = self._annotate_citations(full_text, docs)
-        yield "", sources, run_id, confidence, suggestions or [], html_answer, chunk_ids_used
+        yield "", sources, run_id, confidence, suggestions, html_answer, chunk_ids_used
 
     def submit_feedback(self, run_id: str, score: float, comment: str = "") -> bool:
         if not self.ls_client or not run_id:
@@ -367,6 +377,8 @@ class RAGAgent(BaseChatAgent):
 
     @traceable(run_type="retriever", name="retrieve_docs")
     def _retrieve_docs(self, question: str) -> tuple[list[Any], str]:
+        if getattr(self.settings, "greeting_fast_path_enabled", False) and is_trivial_greeting(question):
+            return [], ""
         chain = getattr(self, "_retrieval_chain", None)
         if chain is None:
             # Support tests that construct via RAGAgent.__new__(RAGAgent) and inject fakes.

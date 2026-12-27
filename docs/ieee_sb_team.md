@@ -2,7 +2,9 @@
 
 The IEEE Beni Suef Student Branch has a leadership board and two main committee tracks: **Technical Committees** and **Operational Committees**.
 
-## Leadership Board
+## Leadership Board (High Board)
+
+The Leadership Board (also known as the **High Board**) consists of the 6 senior branch positions below. The full **Board** includes the Leadership Board (High Board) plus all Technical and Operational Committee Heads and Vice Heads.
 
 **Positions:** Chairman (or Chair), Vice Chair, Secretary, Treasurer, Web Master
 

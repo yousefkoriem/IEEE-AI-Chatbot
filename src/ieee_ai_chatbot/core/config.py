@@ -66,6 +66,12 @@ class Settings:
     # Optional fields added with defaults to preserve positional/keyword compatibility.
     agent_mode: str = "rag"
     vtools_ou_code: str = ""
+    thinking_budget: int = 0
+    retrieval_cache_ttl_seconds: int = 300
+    stream_generate_suggestions: bool = False
+    query_expansion_enabled: bool = True
+    branch_source_boost: float = 0.12
+    greeting_fast_path_enabled: bool = True
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -128,6 +134,12 @@ class Settings:
             local_retrieval_min_score=float(os.getenv("LOCAL_RETRIEVAL_MIN_SCORE", "0.3")),
             agent_mode=os.getenv("AGENT_MODE", "rag").strip().lower() or "rag",
             vtools_ou_code=os.getenv("VTOOLS_OU_CODE", ""),
+            thinking_budget=int(os.getenv("THINKING_BUDGET", "0")),
+            retrieval_cache_ttl_seconds=int(os.getenv("RETRIEVAL_CACHE_TTL_SECONDS", "300")),
+            stream_generate_suggestions=os.getenv("STREAM_GENERATE_SUGGESTIONS", "false").lower() == "true",
+            query_expansion_enabled=os.getenv("QUERY_EXPANSION_ENABLED", "true").lower() == "true",
+            branch_source_boost=float(os.getenv("BRANCH_SOURCE_BOOST", "0.12")),
+            greeting_fast_path_enabled=os.getenv("GREETING_FAST_PATH_ENABLED", "true").lower() == "true",
         )
 
     def validate_required(self) -> tuple[bool, list[str]]:

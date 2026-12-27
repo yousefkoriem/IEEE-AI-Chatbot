@@ -1,9 +1,12 @@
-"""Retrieval strategies and Chain of Responsibility fallback pipeline."""
+"""Retrieval strategies, caching, query expansion, and Chain of Responsibility pipeline."""
 
 from __future__ import annotations
 
 import logging
 import re
+import threading
+import time
+from collections import OrderedDict
 from collections.abc import Callable, Sequence
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -29,6 +32,102 @@ _STOPWORDS = frozenset(
     "what which who whom how when where why not no nor so if or and but "
     "than too very just about also back even still already yet".split()
 )
+
+_GREETING_PATTERN = re.compile(
+    r"^\s*(?:"
+    r"hi|hello|hey|yo|sup|hiya|good\s+(?:morning|afternoon|evening)|"
+    r"thanks|thank\s+you|thx|ty|ok|okay|cool|great|bye|goodbye|see\s+you|"
+    r"سلام|السلام\s*عليكم|اهلا|أهلا|مرحبا|مرحباً|ازيك|إزيك|عامل\s*ايه|"
+    r"صباح\s+الخير|مساء\s+الخير|شكرا|شكراً|مع\s+السلامة"
+    r")[\s!.,؟?😊👋🙏]*$",
+    re.IGNORECASE,
+)
+
+_BRANCH_SOURCE_MARKERS = ("ieee_sb_team", "ieee-mangment.vercel.app", "raw text input")
+_BRANCH_TEXT_MARKERS = ("beni suef", "beni-suef", "ieee bns", "ieee bsu")
+
+
+def is_trivial_greeting(question: str) -> bool:
+    """Return True for short greetings/thanks that do not need KB retrieval."""
+    cleaned = (question or "").strip()
+    if not cleaned or len(cleaned) > 40:
+        return False
+    return bool(_GREETING_PATTERN.match(cleaned))
+
+
+def expand_query(question: str) -> str:
+    """Expand branch-specific synonyms to improve semantic recall."""
+    q = (question or "").strip()
+    if not q:
+        return q
+    lower = q.lower()
+    additions: list[str] = []
+
+    if any(term in lower for term in ("high board", "highboard", "الهاي بورد", "هاي بورد")):
+        additions.append(
+            "Leadership Board Chair Vice Chair Secretary Treasurer Web Master IEEE Beni Suef"
+        )
+    elif any(term in lower for term in ("board", "البورد")):
+        additions.append(
+            "IEEE Beni Suef Leadership Board Technical Committees Operational Committees"
+        )
+    if any(term in lower for term in ("رئيس الفرع", "تشيرمان", "رئيس ieee")):
+        additions.append("Chairman Chair IEEE Beni Suef Student Branch")
+    if any(term in lower for term in ("اللجان", "لجان")):
+        additions.append("Technical Committees Operational Committees IEEE Beni Suef")
+
+    if not additions:
+        return q
+    return f"{q} ({' '.join(additions)})"
+
+
+def _is_branch_document(doc: Document) -> bool:
+    source_meta = " ".join(
+        str(doc.metadata.get(key, "")).lower() for key in ("filename", "source", "url")
+    )
+    if any(marker in source_meta for marker in _BRANCH_SOURCE_MARKERS):
+        return True
+    text_sample = doc.page_content[:400].lower()
+    return any(marker in text_sample for marker in _BRANCH_TEXT_MARKERS)
+
+
+class TTLCache:
+    """Thread-safe bounded LRU cache with per-entry TTL expiry."""
+
+    def __init__(self, maxsize: int = 256, ttl_seconds: float = 300.0) -> None:
+        self._maxsize = max(1, maxsize)
+        self._ttl_seconds = float(ttl_seconds)
+        self._lock = threading.Lock()
+        self._entries: OrderedDict[str, tuple[float, Any]] = OrderedDict()
+
+    def get(self, key: str) -> Any | None:
+        if self._ttl_seconds <= 0:
+            return None
+        now = time.monotonic()
+        with self._lock:
+            entry = self._entries.get(key)
+            if entry is None:
+                return None
+            expires_at, value = entry
+            if now >= expires_at:
+                self._entries.pop(key, None)
+                return None
+            self._entries.move_to_end(key)
+            return value
+
+    def set(self, key: str, value: Any) -> None:
+        if self._ttl_seconds <= 0:
+            return
+        expires_at = time.monotonic() + self._ttl_seconds
+        with self._lock:
+            self._entries[key] = (expires_at, value)
+            self._entries.move_to_end(key)
+            while len(self._entries) > self._maxsize:
+                self._entries.popitem(last=False)
+
+    def clear(self) -> None:
+        with self._lock:
+            self._entries.clear()
 
 
 def _tokenize(text: str) -> list[str]:
@@ -61,7 +160,7 @@ def _combined_score(question: str, chunk_text: str, query_tokens: list[str]) -> 
 
 
 class PineconeRetriever(BaseRetriever):
-    """Primary semantic retriever with deduplication, filtering, and feedback boosting."""
+    """Primary semantic retriever with TTL cache, query expansion, dedup, and branch boosting."""
 
     name = "pinecone"
 
@@ -70,17 +169,34 @@ class PineconeRetriever(BaseRetriever):
         vectorstore: Any,
         settings: Settings,
         get_chunk_boosts: Callable[[], dict[str, float]] | None = None,
+        cache: TTLCache | None = None,
     ) -> None:
         self._vectorstore = vectorstore
         self._settings = settings
         self._get_chunk_boosts = get_chunk_boosts or (lambda: {})
+        ttl = float(getattr(settings, "retrieval_cache_ttl_seconds", 0) or 0)
+        self._cache = cache if cache is not None else (TTLCache(maxsize=256, ttl_seconds=ttl) if ttl > 0 else None)
 
     def retrieve(self, question: str) -> RetrievalResult:
         try:
-            raw_results = self._vectorstore.similarity_search_with_score(
-                question,
-                k=max(self._settings.retriever_k, self._settings.retriever_fetch_k),
+            cache_key = re.sub(r"\s+", " ", question or "").strip().casefold()
+            if self._cache is not None and cache_key:
+                cached = self._cache.get(cache_key)
+                if cached is not None:
+                    return cached
+
+            query_text = (
+                expand_query(question)
+                if getattr(self._settings, "query_expansion_enabled", False)
+                else question
             )
+            branch_boost = float(getattr(self._settings, "branch_source_boost", 0.0) or 0.0)
+            base_k = max(self._settings.retriever_k, self._settings.retriever_fetch_k)
+            fetch_k = max(base_k, 12) if branch_boost > 0 else base_k
+
+            raw_results = self._vectorstore.similarity_search_with_score(query_text, k=fetch_k)
+
+            # Deduplicate normalized chunk content before applying top-k truncation.
             unique_results: list[tuple[Document, float]] = []
             seen_content: set[str] = set()
             for doc, score in raw_results:
@@ -88,18 +204,9 @@ class PineconeRetriever(BaseRetriever):
                 if not content_key or content_key in seen_content:
                     continue
                 seen_content.add(content_key)
-                unique_results.append((doc, score))
-                if len(unique_results) >= self._settings.retriever_k:
+                unique_results.append((doc, float(score)))
+                if branch_boost <= 0 and len(unique_results) >= self._settings.retriever_k:
                     break
-
-            if unique_results:
-                logger.debug(
-                    "Pinecone returned %d unique chunks for '%.60s', scores: %s (min_score=%.2f)",
-                    len(unique_results),
-                    question,
-                    [s for _, s in unique_results],
-                    self._settings.retriever_min_score,
-                )
 
             filtered = [
                 (doc, score)
@@ -108,6 +215,14 @@ class PineconeRetriever(BaseRetriever):
             ]
             if not filtered:
                 return RetrievalResult()
+
+            if branch_boost > 0:
+                filtered = [
+                    (doc, score + branch_boost if _is_branch_document(doc) else score)
+                    for doc, score in filtered
+                ]
+                filtered.sort(key=lambda item: item[1], reverse=True)
+                filtered = filtered[: self._settings.retriever_k]
 
             if self._settings.feedback_boost_enabled:
                 boosts = self._get_chunk_boosts()
@@ -131,7 +246,10 @@ class PineconeRetriever(BaseRetriever):
                 confidence = "Medium"
             else:
                 confidence = "Low"
-            return RetrievalResult(docs=docs, confidence=confidence)
+            result = RetrievalResult(docs=docs, confidence=confidence)
+            if self._cache is not None and cache_key:
+                self._cache.set(cache_key, result)
+            return result
         except Exception:
             logger.exception("Pinecone retriever failed for question: %.100s", question)
             return RetrievalResult()
@@ -236,7 +354,11 @@ class WebSearchRetriever(BaseRetriever):
                 timeout_seconds=self._settings.web_search_timeout_seconds,
                 settings=self._settings,
             )
-            return RetrievalResult(docs=docs, confidence="Web Search") if docs else RetrievalResult(docs=[], confidence="None")
+            return (
+                RetrievalResult(docs=docs, confidence="Web Search")
+                if docs
+                else RetrievalResult(docs=[], confidence="None")
+            )
         except Exception:
             logger.exception("Web search fallback failed for question: %.100s", question)
             return RetrievalResult(docs=[], confidence="None")
