@@ -34,7 +34,7 @@ The codebase is unified into one layered package (`src/ieee_ai_chatbot/`), with 
 - `interfaces/` — `api/` (`schemas.py`, `router.py`) and modular `ui/` (`styles.py`, `history.py`, `helpers.py`, `handlers.py`, `tabs/*.py`, `app.py`).
 - `container.py` — `AppContainer` Composition Root wired into both `create_demo(container=...)` and `build_router(container=...)` in `app.py` (single shared agent/history/rate limiter).
 
-The duplicate root-level scaffold directories (`agent/`, `config/`, `models/`, `prompts/`, `rag/`, `ui/`, `utils/`) were removed from `main` (preserved in git history and on `version3`).
+The duplicate root-level scaffold directories (`agent/`, `config/`, `models/`, `prompts/`, `rag/`, `ui/`, `utils/`) were removed from `main` (preserved in git history and tag `archive/version3`).
 
 ## Commands
 

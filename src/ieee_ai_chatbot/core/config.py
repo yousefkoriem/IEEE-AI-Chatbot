@@ -87,7 +87,7 @@ class Settings:
         return cls(
             google_api_key=os.getenv("GOOGLE_API_KEY", ""),
             pinecone_api_key=os.getenv("PINECONE_API_KEY", ""),
-            pinecone_index_name=os.getenv("PINECONE_INDEX_NAME", "ieee-ai-chatbot"),
+            pinecone_index_name=os.getenv("PINECONE_INDEX_NAME", "ieee-bsu-ai-chatbot"),
             pinecone_namespace=os.getenv("PINECONE_NAMESPACE", "default"),
             pinecone_cloud=os.getenv("PINECONE_CLOUD", "aws"),
             pinecone_region=os.getenv("PINECONE_REGION", "us-east-1"),

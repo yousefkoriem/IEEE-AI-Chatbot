@@ -38,12 +38,11 @@ Authenticate with `hf auth login` (do **not** embed raw tokens in git remote URL
 
 ```bash
 git remote add hf https://huggingface.co/spaces/<owner>/<space-name>
-git push hf <branch>:main
+git push hf main:main
 ```
 
 !!! note "Branch note"
-    - `main` runs the unified layered `src/ieee_ai_chatbot/` app with the embedded `/api/v1` REST API and ingestion tabs.
-    - `version3` runs the earlier standalone LangGraph tool-calling app.
+    `main` is the single production branch running the unified layered `src/ieee_ai_chatbot/` app with the embedded `/api/v1` REST API and ingestion tabs. The legacy standalone `version3` branch is archived at tag `archive/version3`.
 
 ## 5. Runtime Notes & Verification
 

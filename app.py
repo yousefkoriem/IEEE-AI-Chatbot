@@ -18,7 +18,7 @@ if str(SRC) not in sys.path:
 
 from ieee_ai_chatbot.container import AppContainer
 from ieee_ai_chatbot.interfaces.api import build_router
-from ieee_ai_chatbot.interfaces.ui import create_demo
+from ieee_ai_chatbot.interfaces.ui import CSS, THEME, create_demo
 
 
 # Silence Python 3.11 asyncio shutdown noise (harmless ValueError from Gradio)
@@ -42,6 +42,8 @@ def main() -> None:
         server_name="0.0.0.0",
         server_port=7860,
         prevent_thread_lock=True,
+        theme=THEME,
+        css=CSS,
     )
 
     # Mount the REST API router onto Gradio's underlying FastAPI app, reusing

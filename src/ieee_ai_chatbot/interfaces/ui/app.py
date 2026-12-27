@@ -9,7 +9,6 @@ import gradio as gr
 from ...container import AppContainer
 from ...rag.watcher import DocWatcher
 from .handlers import UIHandlers
-from .styles import CSS, THEME
 from .tabs.admin_tab import build_admin_tab
 from .tabs.analytics_tab import build_analytics_tab
 from .tabs.chat_tab import build_chat_tab
@@ -53,7 +52,7 @@ def create_demo(container: AppContainer | None = None) -> gr.Blocks:
     watcher.start()
     atexit.register(watcher.stop)
 
-    with gr.Blocks(title="IEEE AI Chatbot", css=CSS, theme=THEME) as demo:
+    with gr.Blocks(title="IEEE AI Chatbot") as demo:
         state = {
             "conv_id_state": gr.State(0),
             "session_key_state": gr.State("default"),
