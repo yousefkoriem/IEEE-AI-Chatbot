@@ -13,7 +13,7 @@ pinned: false
 # IEEE-AI-Chatbot
 
 <p align="left">
-  <a href="https://yousefkoriem.github.io/IEEE-AI-Chatbot/"><img src="https://img.shields.io/badge/Project_Pages-GitHub_Pages-222222?style=for-the-badge&logo=githubpages&logoColor=38bdf8" alt="GitHub Pages" /></a>
+  <a href="https://yousefkoriem.is-a.dev/IEEE-AI-Chatbot/"><img src="https://img.shields.io/badge/Project_Pages-GitHub_Pages-222222?style=for-the-badge&logo=githubpages&logoColor=38bdf8" alt="GitHub Pages" /></a>
   <img src="https://img.shields.io/badge/Python-3.11-3776ab?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11" />
   <img src="https://img.shields.io/badge/LangChain-RAG-1c3c3c?style=for-the-badge&logo=langchain&logoColor=white" alt="LangChain" />
   <img src="https://img.shields.io/badge/Gemini_2.5_Flash-Google_GenAI-4285f4?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Gemini 2.5 Flash" />
