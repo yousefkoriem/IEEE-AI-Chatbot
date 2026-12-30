@@ -1,0 +1,14 @@
+title: IEEE AI Chatbot
+exclude:
+  - src
+  - tests
+  - evaluation
+  - scripts
+  - docs
+  - Post_frame.html
+  - IMPLEMENTATION_PLAN.md
+  - AGENTS.md
+  - app.py
+  - app_api.py
+  - requirements.txt
+  - pyproject.toml

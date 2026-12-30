@@ -13,13 +13,14 @@ pinned: false
 # IEEE-AI-Chatbot
 
 <p align="left">
+  <a href="https://yousefkoriem.github.io/IEEE-AI-Chatbot/"><img src="https://img.shields.io/badge/Project_Pages-GitHub_Pages-222222?style=for-the-badge&logo=githubpages&logoColor=38bdf8" alt="GitHub Pages" /></a>
   <img src="https://img.shields.io/badge/Python-3.11-3776ab?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11" />
   <img src="https://img.shields.io/badge/LangChain-RAG-1c3c3c?style=for-the-badge&logo=langchain&logoColor=white" alt="LangChain" />
   <img src="https://img.shields.io/badge/Gemini_2.5_Flash-Google_GenAI-4285f4?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Gemini 2.5 Flash" />
   <img src="https://img.shields.io/badge/Pinecone-Vector_DB-000000?style=for-the-badge" alt="Pinecone" />
   <img src="https://img.shields.io/badge/FastAPI-REST_API-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
   <img src="https://img.shields.io/badge/Gradio-6.26-f97316?style=for-the-badge&logo=gradio&logoColor=white" alt="Gradio" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge" alt="MIT License" /></a>
+  <a href="https://github.com/yousefkoriem/IEEE-AI-Chatbot/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
 Production RAG chatbot for answering questions about **IEEE Beni Suef Student Branch** using:
@@ -55,7 +56,7 @@ docs/
 The REST API is served on the **same port as the Gradio UI** (7860 on HF Spaces).  
 Interactive docs (replace `<SPACE_URL>` with your deployed Space URL, e.g. `https://<username>-<space>.hf.space`): `<SPACE_URL>/api/v1/docs`
 
-> **Deployment Note:** See [`docs/deployment_hf_spaces.md`](docs/deployment_hf_spaces.md) for deploying this `main` branch (Gradio 6.26 + FastAPI) to Hugging Face Spaces with the required API secrets.
+> **Deployment Note:** See [`docs/deployment_hf_spaces.md`](https://github.com/yousefkoriem/IEEE-AI-Chatbot/blob/main/docs/deployment_hf_spaces.md) for deploying this `main` branch (Gradio 6.26 + FastAPI) to Hugging Face Spaces with the required API secrets.
 
 ### Endpoints
 
