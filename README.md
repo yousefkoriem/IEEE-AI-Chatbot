@@ -12,7 +12,17 @@ pinned: false
 
 # IEEE-AI-Chatbot
 
-RAG chatbot for answering questions about IEEE Beni Suef Student Branch using:
+<p align="left">
+  <img src="https://img.shields.io/badge/Python-3.11-3776ab?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.11" />
+  <img src="https://img.shields.io/badge/LangChain-RAG-1c3c3c?style=for-the-badge&logo=langchain&logoColor=white" alt="LangChain" />
+  <img src="https://img.shields.io/badge/Gemini_2.5_Flash-Google_GenAI-4285f4?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Gemini 2.5 Flash" />
+  <img src="https://img.shields.io/badge/Pinecone-Vector_DB-000000?style=for-the-badge" alt="Pinecone" />
+  <img src="https://img.shields.io/badge/FastAPI-REST_API-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Gradio-6.26-f97316?style=for-the-badge&logo=gradio&logoColor=white" alt="Gradio" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge" alt="MIT License" /></a>
+</p>
+
+Production RAG chatbot for answering questions about **IEEE Beni Suef Student Branch** using:
 
 - LangChain for retrieval + response orchestration
 - Google GenAI `gemini-2.5-flash` for chat generation
@@ -43,7 +53,9 @@ docs/
 ## REST API
 
 The REST API is served on the **same port as the Gradio UI** (7860 on HF Spaces).  
-Interactive docs: `https://your-space.hf.space/api/v1/docs`
+Interactive docs (replace `<SPACE_URL>` with your deployed Space URL, e.g. `https://<username>-<space>.hf.space`): `<SPACE_URL>/api/v1/docs`
+
+> **Deployment Note:** See [`docs/deployment_hf_spaces.md`](docs/deployment_hf_spaces.md) for deploying this `main` branch (Gradio 6.26 + FastAPI) to Hugging Face Spaces with the required API secrets.
 
 ### Endpoints
 
@@ -60,7 +72,7 @@ Interactive docs: `https://your-space.hf.space/api/v1/docs`
 
 ```js
 // Stateful — server remembers the conversation
-const res = await fetch("https://your-space.hf.space/api/v1/chat/session", {
+const res = await fetch("<SPACE_URL>/api/v1/chat/session", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
@@ -74,7 +86,7 @@ const { answer, sources, confidence, suggestions } = await res.json();
 
 ```js
 // Stateless — pass your own history array
-const res = await fetch("https://your-space.hf.space/api/v1/chat", {
+const res = await fetch("<SPACE_URL>/api/v1/chat", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
